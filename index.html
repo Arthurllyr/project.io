@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>project.io V33</title>
+<title>project.io V35</title>
 <meta name="claude:search" content="Version 7. Outil de vidéo-mapping dans le navigateur : on cale un quadrilatère sur une fenêtre ou une façade en déplaçant ses quatre coins, et des shaders GLSL animés s'y affichent en perspective. On joue en live au clavier : choix des shaders, vitesse, enchaînement automatique au tempo, mode vivant, teintes de couleur, et visualisations façon MilkDrop. Ressemble à un petit MadMapper ou à un VJ tool minimaliste sur fond noir.">
 <style>
 :root{color-scheme:dark}
@@ -20,7 +20,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #hud{position:fixed;left:12px;bottom:10px;font-size:13px;color:#ddd;background:rgba(0,0,0,.6);padding:6px 10px;border-radius:6px;pointer-events:none;white-space:pre-wrap;max-width:calc(100% - 24px)}
 #toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#ffd23f;color:#111;padding:8px 14px;border-radius:6px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;text-align:center}
 body.hid #ui,body.hid #hud{display:none}
-body.hid{cursor:none}
+body.hid:not(.remote)>:not(#gl){display:none!important} body.hid:not(.remote),body.hid:not(.remote) *{cursor:none!important} body.hid #gl{pointer-events:none}
 .panel{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:16px;z-index:5}
 .panel.open{display:flex}
 .box{background:#15151a;border:1px solid #333;border-radius:10px;padding:20px 22px;width:min(760px,100%);max-height:100%;overflow:auto}
@@ -55,10 +55,11 @@ a{color:#ffd23f}
 <script>
 // Sur un téléphone, la page s'ouvre d'office en télécommande (même sans #remote) ; #show force les visuels.
 try { const h = location.hash, phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
+  if((phone&&h!=='#show'||h==='#remote')&&!window.claude)location.replace('remote.html');
   window.LUMEN_REMOTE = h === '#remote' || (phone && h !== '#show'); } catch (e) { window.LUMEN_REMOTE = location.hash === '#remote'; }
 </script>
 </head>
-<body>
+<body class="hid">
 <canvas id="gl"></canvas>
 <div id="ui"><svg><polygon id="poly"/><circle id="mcirc" r="0"/></svg></div>
 <div id="hud"></div>
@@ -67,7 +68,7 @@ try { const h = location.hash, phone = matchMedia('(pointer: coarse)').matches &
 
 <div class="panel" id="help">
  <div class="box">
-  <h1>project.io · V33</h1>
+  <h1>project.io · V35</h1>
   <p>Cale les quatre poignées jaunes sur les coins de ta surface, puis joue au clavier. Le son ambiant est écouté tout seul ; sans son, tout suit le tempo (tape <kbd>T</kbd> en rythme).</p>
   <div class="keys" id="keylist"></div>
   <details><summary>Plus de touches</summary><div class="keys" id="keylist2"></div></details>
@@ -109,6 +110,7 @@ try { const h = location.hash, phone = matchMedia('(pointer: coarse)').matches &
 
 <script>
 if (!window.LUMEN_REMOTE) {
+addEventListener('contextmenu',e=>{if(document.body.classList.contains('hid'))e.preventDefault()});
 const $ = id => document.getElementById(id);
 const cv = $('gl');
 const gl = cv.getContext('webgl2', {antialias:false, alpha:false, premultipliedAlpha:false});
@@ -122,7 +124,7 @@ const DEF_C = [[.2,.2],[.8,.2],[.8,.8],[.2,.8]];
 let corners = Array.isArray(S.c) && S.c.length === 4 ? S.c : DEF_C.map(p => p.slice());
 let speed = 1, colorMode = S.col || 0, bars = S.bars || 8, vig = S.vig || 0, maskMode = S.mm || 0;
 let mask = Array.isArray(S.mk) ? S.mk : [.5, .5, .12];
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({c:corners, spd:speed, col:colorMode, bars, fx, con, pal:palIdx, kal, ef:efx, sc:scenes, vig, mm:maskMode, mk:mask, cu:customs.map(s => s.src || s.code), i:cur && cur.bc ? 'bc' : list().indexOf(cur), help:1})); } catch (e) {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({c:corners, spd:speed, col:colorMode, bars, fx, con, pal:palIdx, kal, ef:efx, rev:35,knobs:newBank.map(x=>x.knobs),sc:scenes, vig, mm:maskMode, mk:mask, cu:customs.map(s => s.src || s.code), i:cur && cur.bc ? 'bc' : list().indexOf(cur), help:1})); } catch (e) {} };
 
 /* ---------- Shaders ---------- */
 const HEAD = `#version 300 es
@@ -1662,7 +1664,9 @@ void main()
 
 const HEAVY = new Set(["Cloud Eleven", "Cloud Vortex", "Seascape", "Cloudy Shapes", "z33d+", "Space Ghost", "Vector From Hell", "Menger Journey", "Ultimate Kali Circuits", "Dodecahedron", "Jazz Universe"]);
 const isfSlots = ISF_LIB.map(o => Object.assign({isf:true, heavy:HEAVY.has(o.n), name:o.n}, o));
-const list = () => slots.concat(isfSlots, customs);
+const newBank=Object.entries({"Topography": "uniform vec4 uKnob;\nuniform float uSeed;\nmat2 turn(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}\nfloat band(float x,float w){return 1.-smoothstep(w,w+max(.0003,fwidth(x)),abs(x));}\nvoid mainImage(out vec4 o, vec2 f){\nfloat z=uSeed*.731, d=uKnob.y, k=uKnob.z, a=min(1.,uKnob.w*(uLevel*2.+uBeat*1.7));\nfloat t=iTime+z;\nvec2 p=(f-.5*iResolution.xy)/iResolution.y*exp2(2.-4.*uKnob.x)/(1.+.065*a);\np+=.14*(uP.xy-.5);\np=turn(.08*sin(z)+.21*(uP.x-.5))*p;\nfloat v=0.,h=0.;\nvec2 q=p*2.7+vec2(z,.083*t);\nq+=k*vec2(sin(q.y*2.+t*.21),cos(q.x*1.6-t*.25))*.48;\nfloat height=fbm(q)+.085*sin(q.x*2.+t*.29+a);\nfloat l=height*(12.+48.*d);\nfloat r=abs(fract(l+.5)-.5), w=max(.012,fwidth(l));\nfloat major=abs(fract(l/5.+.5)-.5)*5.;\nv=.055+.52*(1.-smoothstep(.012,.012+w,r))+.55*(1.-smoothstep(.035,.035+w*1.4,major));\nh=height;\nvec3 ink=mix(uPalA,uPalB,.16+.84*clamp(h,0.,1.));\no=vec4((ink+.15*v)*v*(1.+a*.48),1.);\n}\n", "Moir\u00e9": "uniform vec4 uKnob;\nuniform float uSeed;\nmat2 turn(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}\nfloat band(float x,float w){return 1.-smoothstep(w,w+max(.0003,fwidth(x)),abs(x));}\nvoid mainImage(out vec4 o, vec2 f){\nfloat z=uSeed*.731, d=uKnob.y, k=uKnob.z, a=min(1.,uKnob.w*(uLevel*2.+uBeat*1.7));\nfloat t=iTime+z;\nvec2 p=(f-.5*iResolution.xy)/iResolution.y*exp2(2.-4.*uKnob.x)/(1.+.065*a);\np+=.14*(uP.xy-.5);\np=turn(.08*sin(z)+.21*(uP.x-.5))*p;\nfloat v=0.,h=0.;\nvec2 q=turn(.1+.22*sin(t*.29)+a*.09)*p;\nfloat n=80.+330.*d;\nfloat m=sin(n*length(p+vec2(.13,.05)));\nfloat b=sin(n*length(q-vec2(.19+.12*cos(t*.31),k*.14*sin(t*.53))));\nv=pow(.5+.25*(m+b),2.);h=.5+.5*m;\nvec3 ink=mix(uPalA,uPalB,.16+.84*clamp(h,0.,1.));\no=vec4((ink+.15*v)*v*(1.+a*.48),1.);\n}\n", "Curl Flow": "uniform vec4 uKnob;\nuniform float uSeed;\nmat2 turn(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}\nfloat band(float x,float w){return 1.-smoothstep(w,w+max(.0003,fwidth(x)),abs(x));}\nvoid mainImage(out vec4 o, vec2 f){\nfloat z=uSeed*.731, d=uKnob.y, k=uKnob.z, a=min(1.,uKnob.w*(uLevel*2.+uBeat*1.7));\nfloat t=iTime+z;\nvec2 p=(f-.5*iResolution.xy)/iResolution.y*exp2(2.-4.*uKnob.x)/(1.+.065*a);\np+=.14*(uP.xy-.5);\np=turn(.08*sin(z)+.21*(uP.x-.5))*p;\nfloat v=0.,h=0.;\nvec2 q=3.*p; float drift=.16*t;\nfor(int i=1;i<=6;i++){\nfloat j=float(i);\nq+= (.38+k*.66)/j*vec2(sin(q.y*j+drift),cos(q.x*j-drift));\nq=turn(.65)*q;\n}\nfloat m=sin(q.x*(20.+76.*d)+t+a);\nv=(.09+.91*pow(.5+.5*m,6.))*(.62+.38*cos(q.y*2.-t*.3));h=.5+.5*sin(q.y*1.8);\nvec3 ink=mix(uPalA,uPalB,.16+.84*clamp(h,0.,1.));\no=vec4((ink+.15*v)*v*(1.+a*.48),1.);\n}\n", "Caustics": "uniform vec4 uKnob;\nuniform float uSeed;\nmat2 turn(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}\nfloat band(float x,float w){return 1.-smoothstep(w,w+max(.0003,fwidth(x)),abs(x));}\nvoid mainImage(out vec4 o, vec2 f){\nfloat z=uSeed*.731, d=uKnob.y, k=uKnob.z, a=min(1.,uKnob.w*(uLevel*2.+uBeat*1.7));\nfloat t=iTime+z;\nvec2 p=(f-.5*iResolution.xy)/iResolution.y*exp2(2.-4.*uKnob.x)/(1.+.065*a);\np+=.14*(uP.xy-.5);\np=turn(.08*sin(z)+.21*(uP.x-.5))*p;\nfloat v=0.,h=0.;\nvec2 q=p*(3.+7.*d);float m=0.;\nfor(int i=0;i<4;i++){float j=float(i);\nq=turn(1.17)*q+(.55+k)*sin(q.yx+t*.43+j);\nm+=sin(q.x+t*.27)*cos(q.y-t*.33);}\nv=.08+.88*exp(-abs(m)*5.)+.22*exp(-abs(m)*1.3);h=.5+.5*sin(m+.3*t);\nvec3 ink=mix(uPalA,uPalB,.16+.84*clamp(h,0.,1.));\no=vec4((ink+.15*v)*v*(1.+a*.48),1.);\n}\n", "Kinetic Grid": "uniform vec4 uKnob;\nuniform float uSeed;\nmat2 turn(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}\nfloat band(float x,float w){return 1.-smoothstep(w,w+max(.0003,fwidth(x)),abs(x));}\nvoid mainImage(out vec4 o, vec2 f){\nfloat z=uSeed*.731, d=uKnob.y, k=uKnob.z, a=min(1.,uKnob.w*(uLevel*2.+uBeat*1.7));\nfloat t=iTime+z;\nvec2 p=(f-.5*iResolution.xy)/iResolution.y*exp2(2.-4.*uKnob.x)/(1.+.065*a);\np+=.14*(uP.xy-.5);\np=turn(.08*sin(z)+.21*(uP.x-.5))*p;\nfloat v=0.,h=0.;\nfloat r=length(p);\nvec2 q=p*(1.+(.16+.48*k)*sin(11.*r-t*1.2+a)*exp(-r*1.5));\nq=turn(.16*sin(t*.25))*q*(7.+34.*d);\nvec2 g=abs(fract(q+.5)-.5);\nfloat w=min(g.x,g.y);\nv=band(w,.015)*.85+.5*exp(-w*17.);h=.5+.5*cos(r*9.-t);\nvec3 ink=mix(uPalA,uPalB,.16+.84*clamp(h,0.,1.));\no=vec4((ink+.15*v)*v*(1.+a*.48),1.);\n}\n", "Silk": "uniform vec4 uKnob;\nuniform float uSeed;\nmat2 turn(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}\nfloat band(float x,float w){return 1.-smoothstep(w,w+max(.0003,fwidth(x)),abs(x));}\nvoid mainImage(out vec4 o, vec2 f){\nfloat z=uSeed*.731, d=uKnob.y, k=uKnob.z, a=min(1.,uKnob.w*(uLevel*2.+uBeat*1.7));\nfloat t=iTime+z;\nvec2 p=(f-.5*iResolution.xy)/iResolution.y*exp2(2.-4.*uKnob.x)/(1.+.065*a);\np+=.14*(uP.xy-.5);\np=turn(.08*sin(z)+.21*(uP.x-.5))*p;\nfloat v=0.,h=0.;\nvec2 q=turn(.48)*p;float u=q.x*3.+t*.42;\nfloat fold=q.y*4.+(.38+k)*sin(u)+.25*sin(2.4*u-q.y*4.+t*.26);\nfloat l=.5+.5*cos(fold*(2.+6.*d)+1.4*sin(u+fold)+a);\nv=.045+.38*l+.68*pow(l,12.);h=.5+.5*sin(fold*1.6-t*.41);\nvec3 ink=mix(uPalA,uPalB,.16+.84*clamp(h,0.,1.));\no=vec4((ink+.15*v)*v*(1.+a*.48),1.);\n}\n", "Laser Plane": "uniform vec4 uKnob;\nuniform float uSeed;\nmat2 turn(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}\nfloat band(float x,float w){return 1.-smoothstep(w,w+max(.0003,fwidth(x)),abs(x));}\nvoid mainImage(out vec4 o, vec2 f){\nfloat z=uSeed*.731, d=uKnob.y, k=uKnob.z, a=min(1.,uKnob.w*(uLevel*2.+uBeat*1.7));\nfloat t=iTime+z;\nvec2 p=(f-.5*iResolution.xy)/iResolution.y*exp2(2.-4.*uKnob.x)/(1.+.065*a);\np+=.14*(uP.xy-.5);\np=turn(.08*sin(z)+.21*(uP.x-.5))*p;\nfloat v=0.,h=0.;\nvec2 q=p-vec2(.18*sin(t*.42),-.57);\nfloat angle=atan(q.x,q.y+.00001)+.27*sin(t*.52)+k*.18*sin(t+length(q)*5.);\nfloat beam=abs(fract(angle*(4.+19.*d)+.18*t)-.5);\nv=(band(beam,.009)+.45*exp(-beam*12.))*(.45+.55*vn(q*6.+t*.35))*(1.+a);\nh=.5+.5*sin(angle*4.+t*.32);\nvec3 ink=mix(uPalA,uPalB,.16+.84*clamp(h,0.,1.));\no=vec4((ink+.15*v)*v*(1.+a*.48),1.);\n}\n", "Point Cloud": "uniform vec4 uKnob;\nuniform float uSeed;\nmat2 turn(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}\nfloat band(float x,float w){return 1.-smoothstep(w,w+max(.0003,fwidth(x)),abs(x));}\nvoid mainImage(out vec4 o, vec2 f){\nfloat z=uSeed*.731, d=uKnob.y, k=uKnob.z, a=min(1.,uKnob.w*(uLevel*2.+uBeat*1.7));\nfloat t=iTime+z;\nvec2 p=(f-.5*iResolution.xy)/iResolution.y*exp2(2.-4.*uKnob.x)/(1.+.065*a);\np+=.14*(uP.xy-.5);\np=turn(.08*sin(z)+.21*(uP.x-.5))*p;\nfloat v=0.,h=0.;\nvec2 q=turn(.18*sin(t*.4))*p;\nfloat n=22.+63.*d;\nvec2 cell=floor(q*n);\nfor(int i=-2;i<=2;i++){vec2 id=cell+vec2(0,i);\nfloat m=sin(id.x*.17+t*.62)*cos(id.y*.23-t*.37);\nvec2 offset=vec2(.5,.5+1.65*m*(.25+k));\nfloat r=length(q*n-id-offset);\nv+=exp(-r*r*(24.-a*11.))*(1.15+.52*m)+.18*exp(-r*r*5.);\n}\nh=.5+.5*sin(q.y*6.-t);\nvec3 ink=mix(uPalA,uPalB,.16+.84*clamp(h,0.,1.));\no=vec4((ink+.15*v)*v*(1.+a*.48),1.);\n}\n", "Shutters": "uniform vec4 uKnob;\nuniform float uSeed;\nmat2 turn(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}\nfloat band(float x,float w){return 1.-smoothstep(w,w+max(.0003,fwidth(x)),abs(x));}\nvoid mainImage(out vec4 o, vec2 f){\nfloat z=uSeed*.731, d=uKnob.y, k=uKnob.z, a=min(1.,uKnob.w*(uLevel*2.+uBeat*1.7));\nfloat t=iTime+z;\nvec2 p=(f-.5*iResolution.xy)/iResolution.y*exp2(2.-4.*uKnob.x)/(1.+.065*a);\np+=.14*(uP.xy-.5);\np=turn(.08*sin(z)+.21*(uP.x-.5))*p;\nfloat v=0.,h=0.;\nvec2 q=turn(.45*k*sin(t*.36))*p;\nfloat x=q.x*(6.+29.*d);\nfloat wave=.5+.5*cos(floor(x)*.44+t*1.21+q.y*k*3.);\nfloat edge=fract(x)-.5;\nfloat w=.02+.43*wave;\nv=(1.-smoothstep(w,w+.013,abs(edge)))*(.6+edge*.75+.26*wave);\nh=wave;\nvec3 ink=mix(uPalA,uPalB,.16+.84*clamp(h,0.,1.));\no=vec4((ink+.15*v)*v*(1.+a*.48),1.);\n}\n", "Extrusion": "uniform vec4 uKnob;\nuniform float uSeed;\nmat2 turn(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}\nfloat band(float x,float w){return 1.-smoothstep(w,w+max(.0003,fwidth(x)),abs(x));}\nvoid mainImage(out vec4 o, vec2 f){\nfloat z=uSeed*.731, d=uKnob.y, k=uKnob.z, a=min(1.,uKnob.w*(uLevel*2.+uBeat*1.7));\nfloat t=iTime+z;\nvec2 p=(f-.5*iResolution.xy)/iResolution.y*exp2(2.-4.*uKnob.x)/(1.+.065*a);\np+=.14*(uP.xy-.5);\np=turn(.08*sin(z)+.21*(uP.x-.5))*p;\nfloat v=0.,h=0.;\nvec2 q=p*(3.+10.*d);\nvec2 base=floor(vec2(q.x*.57735+q.y,q.y-q.x*.57735));\nfor(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){\nvec2 id=base+vec2(i,j);\nvec2 center=vec2(.8660254*(id.x-id.y),.5*(id.x+id.y));\nfloat m=.5+.5*cos(length(center)*1.57-t*1.22+k*3.*h21(id)+a);\nvec2 local=q-center;\nfloat radius=.24+.245*m;\nfloat edge=max(abs(local.x),.8660254*abs(local.y)+.5*abs(local.x));\nfloat side=abs(local.x)*.57735;\nif(edge<radius){\nfloat lit=local.y>side?1.:local.x<0.?.54:.25;\nfloat seam=min(abs(local.y-side),local.y<0.?abs(local.x):1.);\nv=lit*(.69+.38*m)+.18*exp(-seam*100.);h=.32+.68*m;\n}}\nvec3 ink=mix(uPalA,uPalB,.16+.84*clamp(h,0.,1.));\no=vec4((ink+.15*v)*v*(1.+a*.48),1.);\n}\n", "Lissajous": "uniform vec4 uKnob;\nuniform float uSeed;\nmat2 turn(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}\nfloat band(float x,float w){return 1.-smoothstep(w,w+max(.0003,fwidth(x)),abs(x));}\nvoid mainImage(out vec4 o, vec2 f){\nfloat z=uSeed*.731, d=uKnob.y, k=uKnob.z, a=min(1.,uKnob.w*(uLevel*2.+uBeat*1.7));\nfloat t=iTime+z;\nvec2 p=(f-.5*iResolution.xy)/iResolution.y*exp2(2.-4.*uKnob.x)/(1.+.065*a);\np+=.14*(uP.xy-.5);\np=turn(.08*sin(z)+.21*(uP.x-.5))*p;\nfloat v=0.,h=0.;\nvec2 q=turn(t*.08)*p;\nfloat md=1.;\nvec2 prevPt=vec2(0.);\nfor(int i=0;i<=96;i++){\nfloat b=float(i)*.065449847;\nvec2 pt=vec2(.52*sin(3.*b+t*.43),.36*sin((d<.33?2.:d<.7?4.:5.)*b+t*.27+k*sin(7.*b+t)));\nif(i>0){vec2 ab=pt-prevPt,ap=q-prevPt;md=min(md,length(ap-ab*clamp(dot(ap,ab)/max(.0000001,dot(ab,ab)),0.,1.)));}\nprevPt=pt;}\nv=band(md,.0018+.002*a)+.6*exp(-md*94.);h=.5+.5*sin(q.x*6.+t);\nvec3 ink=mix(uPalA,uPalB,.16+.84*clamp(h,0.,1.));\no=vec4((ink+.15*v)*v*(1.+a*.48),1.);\n}\n", "Reaction": "uniform vec4 uKnob;\nuniform float uSeed;\nmat2 turn(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}\nfloat band(float x,float w){return 1.-smoothstep(w,w+max(.0003,fwidth(x)),abs(x));}\nvoid mainImage(out vec4 o, vec2 f){\nfloat z=uSeed*.731, d=uKnob.y, k=uKnob.z, a=min(1.,uKnob.w*(uLevel*2.+uBeat*1.7));\nfloat t=iTime+z;\nvec2 p=(f-.5*iResolution.xy)/iResolution.y*exp2(2.-4.*uKnob.x)/(1.+.065*a);\np+=.14*(uP.xy-.5);\np=turn(.08*sin(z)+.21*(uP.x-.5))*p;\nfloat v=0.,h=0.;\nvec2 q=p*(3.+8.*d)+z;\nfor(int i=0;i<4;i++){q+=.32*(.45+k)*vec2(sin(2.*q.y+t*.17),cos(2.*q.x-t*.21));q=turn(.88)*q;}\nfloat m=vn(q)*.72+.28*vn(q*1.93+.09*t);\nfloat g=abs(m-.5-.04*sin(t*.54));\nv=.08+.69*(1.-smoothstep(.065,.098,g))+.31*exp(-abs(g-.078)*65.);h=.84-.74*smoothstep(.035,.22,g);\nvec3 ink=mix(uPalA,uPalB,.16+.84*clamp(h,0.,1.));\no=vec4((ink+.15*v)*v*(1.+a*.48),1.);\n}\n"}).map(([name,code],i)=>({name,code,builtin:true,v35:true,knobs:S.knobs?.[i]||[.5,.5,.5,.62,0]}));
+const bankStart=slots.length+isfSlots.length;
+const list = () => slots.concat(isfSlots,newBank,customs);
 const ISF_HEAD = `#version 300 es
 precision highp float;
 uniform float TIME, TIMEDELTA; uniform vec2 RENDERSIZE; uniform int FRAMEINDEX; uniform vec4 DATE;
@@ -1813,7 +1817,7 @@ void main(){
   float r=length(q-h); ln=max(ln,1.-smoothstep(.4,1.3,abs(r-18.-4.*sin(uT*3.))));
   float ang=atan(q.y-h.y,q.x-h.x)+uT*.8; ln=max(ln,(1.-smoothstep(.4,1.3,abs(r-30.)))*step(.5,fract(ang*6./6.2831)));
   vec2 bx=abs(q-h)-vec2(46.); float br=max(bx.x,bx.y); ln=max(ln,(1.-smoothstep(.4,1.3,abs(br)))*step(36.,max(d.x,d.y))*step(min(d.x,d.y),40.)*0.+(1.-smoothstep(.4,1.3,abs(br)))*step(34.,min(d.x,d.y)));
-  vec2 tq=(q-h-vec2(52.,22.))/2.; ln=max(ln,num(tq-vec2(0.,14.),int(uHud.x*999.),3)); ln=max(ln,num(tq-vec2(0.,7.),int(uHud.y*999.),3)); ln=max(ln,num(tq,int(uHud.z*99.),2)*.8);
+
   float sy=fract(uT*.15); ln=max(ln,(1.-smoothstep(.3,1.2,abs(q.y-sy/px.y)))*.18);
   c=mix(c,vec3(1.,.82,.3),clamp(ln,0.,1.)); }
  if(E(13)){ float ln=0.; for(int i=0;i<8;i++){ if(i>=uNB) break; vec4 b=uBlob[i]; vec2 d=(abs(t-b.xy)-b.zw*.5)/px; float m=max(d.x,d.y);
@@ -1868,7 +1872,7 @@ const isfImg = (() => { const N = 256, d = new Uint8Array(N * N * 4); for (let y
   return tex(N, N, d, true); })();
 let vivAmt = 0, lvS = 0;
 let camVid = null, camMode = 0;
-async function ensureCam() {
+async function ensureCam() { if (!camVid && document.body.classList.contains('hid') && (await navigator.permissions?.query({name:'camera'}).catch(()=>null))?.state !== 'granted') return false;
   if (camVid) return true;
   try {
     const st = await navigator.mediaDevices.getUserMedia({video:{width:1280, height:720}});
@@ -2260,8 +2264,9 @@ function renderBC() {
 
 /* ---------- Scènes : tout l'état visuel sur une touche ---------- */
 let scenes = (S.sc && typeof S.sc === 'object') ? S.sc : {};
+if(!S.rev)for(const c of Object.values(scenes))if(c&&typeof c.sh==='number'&&c.sh>=bankStart)c.sh+=newBank.length;
 function saveScene(n) {
-  scenes[n] = {sh: cur.bc ? 'bc' : cur.cam ? 'cam' : list().indexOf(cur), pi, col: colorMode, vig, mm: maskMode, mk: mask.slice(), spd: speed, viv: vivant, pt: PT.slice(), fx, kal, ef: efx, st: strobe, pal: palIdx, con};
+  scenes[n] = {knobs:cur.knobs?.slice(),sh: cur.bc ? 'bc' : cur.cam ? 'cam' : list().indexOf(cur), pi, col: colorMode, vig, mm: maskMode, mk: mask.slice(), spd: speed, viv: vivant, pt: PT.slice(), fx, kal, ef: efx, st: strobe, pal: palIdx, con};
   save(); toast('Scène ' + n + ' enregistrée');
 }
 function recallScene(n) {
@@ -2271,7 +2276,7 @@ function recallScene(n) {
   vig = c.vig; maskMode = c.mm; mask = c.mk.slice(); speed = c.spd; vivant = c.viv; PT = c.pt.slice(); fx = c.fx || 0; kal = c.kal || 0; efx = c.ef || 0; drawFxPage(); strobe = !!c.st; if (typeof c.pal === 'number') palIdx = c.pal; if (typeof c.con === 'number') con = c.con;
   if (c.sh === 'bc') { if (viz) { pi = c.pi % pkeys.length; viz.loadPreset(presets[pkeys[pi]], 2.5); go(BC); } else startBC(); }
   else if (c.sh === 'cam') { if (camVid && camMode === 1) go(CAM); }
-  else go(list()[c.sh] || slots[0]);
+  else {let item=list()[c.sh]||slots[0];if(item.v35&&c.knobs)item.knobs=c.knobs.slice();go(item)}
   layout(); save(); toast('Scène ' + n);
 }
 
@@ -2341,6 +2346,7 @@ function drawSlot(s, tg, dt) {
   gl.uniform1f(U(p, 'iSampleRate'), 44100);
   gl.uniform4f(U(p, 'iMouse'), mouse[0], mouse[1], mouse[2], mouse[3]);
   const d = new Date(); gl.uniform4f(U(p, 'iDate'), d.getFullYear(), d.getMonth(), d.getDate(), d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds());
+  if(s.v35){gl.uniform4fv(U(p,'uKnob'),s.knobs.slice(0,4));gl.uniform1f(U(p,'uSeed'),s.knobs[4])}
   gl.uniform4f(U(p, 'uP'), P[0], P[1], P[2], P[3]);
   gl.uniform3fv(U(p, 'uPalA'), palA); gl.uniform3fv(U(p, 'uPalB'), palB);
   gl.uniform1f(U(p, 'uLevel'), Math.max(lvS * (vivant === 2 ? .95 : vivant ? .6 : .3), camMode === 2 ? motion : 0)); gl.uniform1f(U(p, 'uBeat'), beat * (vivant === 2 ? .4 : vivant ? .22 : .15));
@@ -2418,7 +2424,7 @@ $('keylist').innerHTML = KEYS.filter(x => !KEYS2.has(x[0])).map(kh).join(''); $(
 $('bClose').onclick = () => { closeP('help'); ensureAC(); };
 // Son ambiant automatique : le micro s'ouvre au démarrage ; s'il est refusé ou muet, tout suit le tempo.
 let micTried = false;
-const autoMic = () => { if (micTried) return; micTried = true; useMicQuiet(); };
+const autoMic = () => { if (document.body.classList.contains('hid') || micTried) return; micTried = true; useMicQuiet(); };
 async function useMicQuiet() { try { ensureAC(); const st = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
   setSource(ac.createMediaStreamSource(st), 'micro', false); stream = st; } catch (e) { /* pas de micro : le tempo suffit */ } }
 const wake = () => { try { ensureAC(); if (ac && ac.state === 'suspended') ac.resume(); } catch (e) {} autoMic(); };
@@ -2431,19 +2437,30 @@ $('bDel').onclick = () => { if (cur && customs.includes(cur)) go(slots[0]); cust
 
 /* ---------- Télécommande téléphone (Q) : même page ouverte avec #remote, reliée par le salon en direct ---------- */
 const RC_URL = 'https://claude.ai/artifact/176NEZYFwCQBAiw3Ym6XBb#remote';
-const RC_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '=', 'a', 'b', 'c', 'd', 'e', 'g', 'j', 's', 't', 'v', 'w', 'x', 'k']);
+const RC_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '=', 'n', 'a', 'b', 'c', 'd', 'e', 'g', 'j', 's', 't', 'v', 'w', 'x', 'k']);
 let room = null, pad = null, rcN = 0, rcLast = '', rcT = 0, rcLv = 0, rcLvT = -1e9, peer = null, conns = [], rcCode = '', padP = null;
 function rcDo(d) {
   if (!d || typeof d !== 'object') return;
   if (typeof d.k === 'string' && RC_KEYS.has(d.k)) dispatchEvent(new KeyboardEvent('keydown', {key: d.k, shiftKey: !!d.s}));
   if (Number.isInteger(d.sc) && d.sc >= 1 && d.sc <= 9) dispatchEvent(new KeyboardEvent('keydown', {key: String(d.sc), code: 'Digit' + d.sc, altKey: !!d.save}));
   if (Number.isInteger(d.fx) && d.fx >= 0 && d.fx < EFX.length) toggleFx(d.fx);
+  if(cur?.v35&&d.target===list().indexOf(cur)){
+    if(Number.isInteger(d.knob)&&d.knob>=0&&d.knob<4&&Number.isFinite(d.value))cur.knobs[d.knob]=Math.min(1,Math.max(0,d.value));
+    if(d.seed===true)cur.knobs[4]=(cur.knobs[4]+1)%1000;
+    if(d.reset===true)cur.knobs=[.5,.5,.5,.62,0];
+    if(d.commit||d.seed||d.reset)save();
+  }
+  if(Number.isInteger(d.sh)&&list()[d.sh]){auto=false;go(list()[d.sh])}
+  if(Number.isInteger(d.pal)&&PALS[d.pal]){palIdx=d.pal;save()}
+  if(Number.isInteger(d.col)&&COLORS[d.col]){modePrev=colorMode;colorMode=d.col;modeFade=0;save()}
+  if(typeof d.dim==='number'&&Number.isFinite(d.dim))cv.style.opacity=Math.max(0,Math.min(1,d.dim));
+  if(d.live===true&&!document.body.classList.contains('hid')){document.activeElement?.blur();dispatchEvent(new KeyboardEvent('keydown',{key:'h'}))}
   if (d.fxOff === true) { efx = 0; save(); drawFxPage(); }
   if (d.fxRnd === true) randomFx();
 }
 function rcState() {
   if (!room && !conns.length) return;
-  const st = {n: String(cur && cur.name || ''), ef: efx, c: colorMode, v: +vivant, a: auto ? (autoSc ? 2 : 1) : 0, b: black ? 1 : 0, s: strobe ? 1 : 0, x: fx, j: kal, sp: Math.round(speed * 100) / 100};
+  const st = {bankStart,knobs:cur?.knobs,live:document.body.classList.contains('hid'),dim:Number(cv.style.opacity||1),bpm:Math.round(bpm),sh:list().indexOf(cur),names:list().map(o=>o.name),effects:EFX.map(o=>o[0]),colors:COLORS,pal:palIdx,pals:PALS,sc:Object.keys(scenes).filter(i=>scenes[i]),vig,con,bars,cam:camMode,info:msg&&performance.now()-msgT<2200?msg:'',n: String(cur && cur.name || ''), ef: efx, c: colorMode, v: +vivant, a: auto ? (autoSc ? 2 : 1) : 0, b: black ? 1 : 0, s: strobe ? 1 : 0, x: fx, j: kal, sp: Math.round(speed * 100) / 100};
   const j = JSON.stringify(st), now = Date.now(); if (j !== rcLast || now - rcT > 3000) { rcLast = j; rcT = now; if (room) room.presence({lumen: st}).catch(() => {}); conns.forEach(c => { try { c.open && c.send({lumen: st}); } catch (e) {} }); }
 }
 (async () => { try {
@@ -2458,7 +2475,7 @@ setTimeout(() => { if (!room && navigator.onLine) startPeer(); }, 2500);
 function drawRc() {
   const st = $('rcStatus'); const n = rcN + conns.filter(c => c.open).length; if (st) st.textContent = !room && !peer ? 'Télécommande : connexion…' : n ? n + ' téléphone' + (n > 1 ? 's' : '') + ' connecté' + (n > 1 ? 's' : '') : 'En attente du téléphone…';
 }
-const PAGES = 'https://arthurllyr.github.io/project.io/';
+const PAGES = location.protocol==='https:' ? new URL('.',location.href).href : 'https://arthurllyr.github.io/project.io/';
 async function startPeer() {
   if (peer) return true;
   try { if (!window.Peer) await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'); } catch (e) { return false; }
@@ -2496,6 +2513,14 @@ addEventListener('keydown', e => {
   }
   if (e.ctrlKey || e.metaKey) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if(k==='h'){
+    if(e.repeat)return;
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('open'));
+    document.activeElement?.blur();
+    if(!document.body.classList.toggle('hid'))autoMic();
+    return;
+  }
+  if(document.body.classList.contains('hid') && (['q','p','i','?','y','r'].includes(k)||(!customs.length&&/^(Digit|Numpad)0$/.test(e.code))))return;
   if (isOpen('help') && k !== '?' && k !== 'Escape') closeP('help');
   const dm = /^(Digit|Numpad)([0-9])$/.exec(e.code || ''), dg = dm ? dm[2] : null;
   if (dg && dg !== '0' && e.shiftKey && !e.altKey) { e.preventDefault(); toggleFx(+dg - 1); }
@@ -2525,7 +2550,7 @@ addEventListener('keydown', e => {
   else if (k === ' ') { e.preventDefault(); ensureAC(); if (audioEl) audioEl.paused ? audioEl.play() : audioEl.pause(); }
   else if (k === 'v') { vig = (vig + 1) % 4; save(); toast(vig ? 'Vignette ' + vig + ' / 3' : 'Vignette coupée'); }
   else if (k === 'm') { maskMode = (maskMode + 1) % 4; layout(); save(); toast(['Masque coupé', 'Masque 1 : rond noir net', 'Masque 2 : rond noir doux', 'Masque 3 : seul le rond reste visible'][maskMode] + (maskMode ? ' · clic pour placer, molette pour la taille' : '')); }
-  else if (k === 'h') { document.body.classList.toggle('hid'); }
+
   else if (k === 'f') { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else document.documentElement.requestFullscreen().catch(() => toast('Plein écran refusé ici')); }
   else if (k === 'r') { corners = DEF_C.map(p => p.slice()); layout(); resizeTargets(); save(); }
   else if (k === '?' || k === 'i') { isOpen('help') ? closeP('help') : openP('help'); }
@@ -2535,9 +2560,9 @@ addEventListener('keydown', e => {
 /* ---------- Démarrage ---------- */
 resize();
 const L0 = list();
-cur = isfSlots[0] || slots[0];
+cur = newBank[0];
 if (!getProg(cur)) cur = slots[0];
-openP('help');
+// Démarrage en projection
 hud();
 requestAnimationFrame(frame);
 /* MilkDrop d'office au démarrage ; le son se réveille au premier geste */
