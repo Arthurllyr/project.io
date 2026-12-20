@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>project.io V38</title>
+<title>project.io V39</title>
 <meta name="claude:search" content="Version 7. Outil de vidéo-mapping dans le navigateur : on cale un quadrilatère sur une fenêtre ou une façade en déplaçant ses quatre coins, et des shaders GLSL animés s'y affichent en perspective. On joue en live au clavier : choix des shaders, vitesse, enchaînement automatique au tempo, mode vivant, teintes de couleur, et visualisations façon MilkDrop. Ressemble à un petit MadMapper ou à un VJ tool minimaliste sur fond noir.">
 <style>
 :root{color-scheme:dark}
@@ -81,7 +81,7 @@ body:not(.multi38) #tip38{display:none}
 </div><div id="tip38"></div>
 <div class="panel" id="help">
  <div class="box">
-  <h1>project.io · V38</h1>
+  <h1>project.io · V39</h1>
   <p>Cale les quatre poignées jaunes sur les coins de ta surface, puis joue au clavier. Le son ambiant est écouté tout seul ; sans son, tout suit le tempo (tape <kbd>T</kbd> en rythme).</p>
   <div class="keys" id="keylist"></div>
   <details><summary>Plus de touches</summary><div class="keys" id="keylist2"></div></details>
@@ -130,7 +130,7 @@ const gl = cv.getContext('webgl2', {antialias:false, alpha:false, premultipliedA
 if (!gl) document.body.innerHTML = '<p style="padding:20px">Ce navigateur ne gère pas WebGL2.</p>';
 
 /* ---------- Réglages sauvegardés ---------- */
-const KEY = 'gmap.v1';
+const preview39=window.parent!==window&&location.search==='?preview39=1';const KEY = preview39?'preview39':'gmap.v1';
 let S = {};
 try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
 const DEF_C = [[.2,.2],[.8,.2],[.8,.8],[.2,.8]];
@@ -1771,7 +1771,7 @@ vec3 composite36(vec2 uv){
  if(uTrans==7)x=smoothstep(uv.x-.025,uv.x+.025,x*1.06-.03);
  if(uFade>=1.)x=0.;
  if(uFade<=0.)x=1.;
- vec3 c=mix(a,b,x);
+ vec3 c=uTrans==8?(x>.5?b*(2.*x-1.):a*(1.-2.*x)):mix(a,b,x);
  if(uBlend36!=0){
  vec3 mode=uBlend36==1?1.-(1.-a)*(1.-b):uBlend36==2?abs(a-b):min(a+b,vec3(1.));
  c=mix(c,mode,1.-abs(x*2.-1.));}
@@ -2144,7 +2144,7 @@ function onBeat() {
 const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 const PALS = [['Indigo et rose', '#1a1446', '#ff5fa2'], ['Prune et pêche', '#3d0c4a', '#ffb38a'], ['Marine et turquoise', '#0a2342', '#5ee7df'],
   ['Nuit et orange', '#0d0d1a', '#ff8c42'], ['Forêt et citron', '#0b3d2e', '#e9f59d'], ['Bleu et lavande', '#1e3a8a', '#e0c3fc'],
-  ['Bordeaux et or', '#4a0d1f', '#ffd166'], ['Ardoise et menthe', '#1b2631', '#a8f0c6']].map(([n, a, b]) => ({n, a:hx(a), b:hx(b)}));
+  ['Bordeaux et or', '#4a0d1f', '#ffd166'], ['Ardoise et menthe', '#1b2631', '#a8f0c6'],['Magenta','#000000','#ff168f']].map(([n, a, b]) => ({n, a:hx(a), b:hx(b)}));
 let con = typeof S.con === 'number' ? S.con : 2, conV = con * .6;
 let palIdx = S.pal || 0, palA = PALS[palIdx].a.slice(), palB = PALS[palIdx].b.slice();
 let autoSc = false, scIdx = 0, auto = false, vivant = false, black = false, bright = 1, fx = S.fx || 0, kal = S.kal || 0, strobe = false;
@@ -2374,7 +2374,7 @@ function mapper38(){
  if(o.pts.length!==4)return false
  let a=o.pts;if(!a.every(([x,y],i)=>{let [u,v]=a[(i+1)%4],[r,s]=a[(i+2)%4];return (u-x)*(s-y)-(v-y)*(r-x)>.000001}))return false
  }
- return ['quad','poly','mask'].includes(o.kind)&&['clone','canvas','own'].includes(o.mode)&&idx(o.group,8)&&o.group>0&&typeof o.name==='string'&&o.name.length<64&&/^#[a-f0-9]{6}$/i.test(o.tint)&&[o.fill,o.line,o.glow,o.trace,o.level].every(v=>n(v))&&n(o.width,.5,20)&&idx(o.source+1,43)
+ return ['quad','poly','mask'].includes(o.kind)&&['clone','canvas','own','loop0','loop1','loop2','loop3'].includes(o.mode)&&[undefined,0,1,2,4,8].includes(o.delay39)&&idx(o.group,8)&&o.group>0&&typeof o.name==='string'&&o.name.length<64&&/^#[a-f0-9]{6}$/i.test(o.tint)&&[o.fill,o.line,o.glow,o.trace,o.level].every(v=>n(v))&&n(o.width,.5,20)&&idx(o.source+1,43)
  })
  }
  function grid(cols,rows,gap){
@@ -2438,20 +2438,51 @@ function apply38(m){
  document.body.classList.toggle('multi38',m.enabled);overlay38()
 }
 const cache38=new Map()
+const clocks39=new Map()
+function faceSources39(m,dt){
+ const keys=new Set()
+ const items=m.items.map(s=>{
+ if(!/^loop[0-3]$/.test(s.mode))return s
+ const bank=+s.mode[4],offset=s.delay39||0
+ if(bank===show39.id&&!offset)return {...s,mode:'clone'}
+ const b=show39.banks[bank],key=bank+'-'+offset
+ if(!keys.has(key)){
+ keys.add(key)
+ const ids=ids39(b),n=ids.length
+ let clock=clocks39.get(key)
+ if(!clock||!ids.includes(clock.i))clock={i:ids[0],dir:1,t:-offset}
+ if(show39.run&&!held('Freeze'))clock.t+=dt*bpm/60*b.rate
+ while(clock.t>=b.cells[clock.i].bars*4){
+ clock.t-=b.cells[clock.i].bars*4
+ const j=ids.indexOf(clock.i)
+ if(!j)clock.dir=1;else if(j===n-1)clock.dir=-1
+ clock.i=ids[(j+n+[1,-1,clock.dir,1+Math.floor(Math.random()*(n-1))][b.mode])%n]
+ }
+ clocks39.set(key,clock)
+ }
+ const c=b.cells[clocks39.get(key).i]
+ return {...s,mode:'own',source:c.sh,facePal:c.pal}
+ })
+ for(const key of clocks39.keys())if(!keys.has(key))clocks39.delete(key)
+ return {...m,items}
+}
+
 function render38(dt){
  if(!pass38)pass38=program(src38)
- const m=map38,w=cv.width,h=cv.height,P=pass38
+ const m=faceSources39(map38,dt),w=cv.width,h=cv.height,P=pass38
  if(!held('Freeze'))time38+=dt*bpm/60
  const live=m.items.filter(s=>s.kind!=='mask'),seq=live.filter(s=>!m.group||s.group===m.group)
  const used=new Set(),now=performance.now()
  for(const [i,f] of fades38)if(now-f.start>=450)fades38.delete(i);else if(f.mode==='own')used.add(f.source)
- for(let s of live)if(s.mode==='own'&&s.source>=0)used.add(s.source)
+ for(let s of live)if(s.mode==='own'&&s.source>=0)used.add(s.facePal==null?s.source:100*(s.facePal+1)+s.source)
  for(let [i,t] of cache38)if(!used.has(i)){freeT(t);cache38.delete(i)}
  for(let i of used){
- const shader=list()[i];if(!shader||shader===cur||shader===deckB||!getProg(shader))continue
+ const shader=list()[i%100];if(!shader||(i<100&&(shader===cur||shader===deckB))||!getProg(shader))continue
  const dim=Math.max(192,Math.round(640*quality37*(shader.heavy?.75:1)))
  if(cache38.get(i)?.w!==dim){freeT(cache38.get(i));cache38.set(i,target(dim,dim))}
- drawSlot(shader,cache38.get(i),dt)
+ const a39=palA,b39=palB,p39=PALS[Math.floor(i/100)-1]
+ if(p39){palA=p39.a.slice();palB=p39.b.slice()}
+ try{drawSlot(shader,cache38.get(i),dt)}finally{palA=a39;palB=b39}
  }
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT)
  gl.useProgram(P.prog);gl.activeTexture(gl.TEXTURE0)
@@ -2463,6 +2494,7 @@ function render38(dt){
  if(mask)gl.disable(gl.BLEND)
  let t=screen38
  if(own&&s.source>=0){let a=list()[s.source];t=a===cur?A:a===deckB?B:cache38.get(s.source)||screen38}
+ if(s.facePal!=null)t=cache38.get(100*(s.facePal+1)+s.source)||screen38
  const f=fades38.get(m.items.indexOf(s)),os=f&&f.mode==='own'?list()[f.source]:null
  const old=os?(os===cur?A:os===deckB?B:cache38.get(f.source)||screen38):screen38
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,old.t);gl.uniform1i(loc('old38'),1)
@@ -2600,6 +2632,7 @@ function command38(d){
  if(k==='pick'&&Number.isInteger(v)&&m.items[v])m.pick=v
  else if(k==='enabled'&&typeof v==='boolean')m.enabled=v
  else if(['chase','rate','layer','size','fade','offset','spread','group'].includes(k))m[k]=v
+ else if(k==='delay39')s.delay39=v
  else if(k==='groupId')s.group=v
  else if(['fill','line','glow','width','trace','level','mode','name','tint'].includes(k)){s[k]=v;if(k==='mode'&&v==='own'&&s.source<0)s.source=0}
  else if(k==='source'&&Number.isInteger(v)&&v>=0&&v<43&&s.kind!=='mask'){
@@ -2610,7 +2643,56 @@ function command38(d){
  apply38(m)
 }
 
-function show37(){return {version:37,mapping:map38,patterns:book37,scenes,names:name37,bpm,midi:bindings37,transition:[anim37,seconds37,units37]}}
+const wave39=list().findIndex(s=>s.name==='WaveLines'), rates39=[.25,.5,1,2,4,8]
+const blank39=()=>({sh:wave39,pal:PALS.length-1,ef:0,fx:0,kal:0,bars:4,tr:0,len:1,off:false})
+const bank39=()=>({cells:[blank39(),...Array(7).fill(null)],rate:1,mode:0})
+let show39={banks:Array.from({length:4},bank39),id:0,run:true},idx39=0,pos39=0,dir39=1,rev39=0
+const active39=()=>show39.banks[show39.id], ids39=b=>b.cells.flatMap((c,i)=>c&&!c.off?[i]:[])
+function valid39(b){
+ const n=(x,m)=>Number.isInteger(x)&&x>=0&&x<m
+ return b&&n(b.mode,4)&&rates39.includes(b.rate)&&Array.isArray(b.cells)&&b.cells.length===8&&b.cells.every(c=>c===null||c&&n(c.sh,43)&&n(c.pal,PALS.length)&&n(c.ef,1<<21)&&n(c.fx,8)&&n(c.kal,3)&&[.5,1,2,4,8,16,32].includes(c.bars)&&[0,1,5,8].includes(c.tr)&&[.25,.5,1,2,4].includes(c.len)&&typeof c.off==='boolean')&&ids39(b).length>0
+}
+function persist39(){rev39++;try{localStorage.setItem('pio39',JSON.stringify(show39))}catch{}}
+function cue39(i,cut=false){
+ const b=active39(),c=b.cells[i],s=list()[c.sh]
+ idx39=i;pos39=0;auto=vivant=false;if(run37)play37(false)
+ deckB=null;mix36=smooth36=blend36=0
+ palIdx=c.pal;palA=PALS[c.pal].a.slice();palB=PALS[c.pal].b.slice()
+ colorMode=modePrev=0;efx=c.ef;fx=c.fx;kal=c.kal;anim37=c.tr;seconds37=Math.min(c.len,c.bars*2/b.rate);units37=true
+ manual37=true;try{go(s)}finally{manual37=false}
+ if(cut||c.tr===1)fade=1
+ drawFxPage()
+}
+function restore39(q){
+ if(!q||!Array.isArray(q.banks)||q.banks.length!==4||!q.banks.every(valid39)||![0,1,2,3].includes(q.id)||typeof q.run!=='boolean')return false
+ show39=q;dir39=1;cue39(ids39(active39())[0],true);persist39();return true
+}
+function tick39(beats){
+ if(!show39.run)return
+ const b=active39(),ids=ids39(b),j=ids.indexOf(idx39),n=ids.length
+ pos39+=beats*b.rate/(4*b.cells[idx39].bars)
+ if(pos39<1)return
+ const left=(pos39-1)*b.cells[idx39].bars
+ if(n===1){pos39%=1;return}
+ if(b.mode===2){if(j===0)dir39=1;if(j===n-1)dir39=-1}
+ const step=[1,-1,dir39,1+Math.floor(Math.random()*(n-1))][b.mode]
+ cue39(ids[(j+step+n)%n]);pos39=left/b.cells[idx39].bars
+}
+function control39(d){
+ let b=active39()
+ if(typeof d.run==='boolean'){show39.run=d.run;if(d.run){let p=pos39;cue39(idx39,true);pos39=p}}
+ else if([0,1,2,3].includes(d.id)){show39.id=d.id;dir39=1;cue39(ids39(active39())[0])}
+ else if(d.idFor===show39.id&&d.rev===rev39&&valid39(d.bank)){
+ const old=b.cells[idx39];show39.banks[show39.id]=b=d.bank
+ if(ids39(b).includes(d.move))idx39=d.move
+ if(!ids39(b).includes(idx39))cue39(ids39(b)[0])
+ else if(JSON.stringify(old)!==JSON.stringify(b.cells[idx39]))cue39(idx39)
+ }else return
+ persist39()
+}
+function status39(){return {id:show39.id,bank:active39(),run:show39.run,rev:rev39,index:idx39,progress:Math.min(1,pos39)}}
+
+function show37(){return {version:37,loop39:show39,mapping:map38,patterns:book37,scenes,names:name37,bpm,midi:bindings37,transition:[anim37,seconds37,units37]}}
 function remember37(){
  rev37++;clearTimeout(saveTimer37);saveTimer37=setTimeout(()=>{try{localStorage.setItem('pio37',JSON.stringify({...show37(),scenes:undefined}));save()}catch{}},160)
 }
@@ -2627,7 +2709,7 @@ function restore37(q,external=false){
  book37=q.patterns;name37=q.names||{};bindings37=q.midi||{};
  if(Number.isFinite(q.bpm))bpm=Math.max(40,Math.min(240,q.bpm));
  if(Array.isArray(q.transition)&&Number.isInteger(q.transition[0])&&q.transition[0]>=0&&q.transition[0]<8&&q.transition[1]>0&&q.transition[1]<=16)[anim37,seconds37,units37]=q.transition;
- if(external){if(geo38.valid(q.mapping))apply38(q.mapping);remember37()}return true
+ if(external){restore39(q.loop39);if(geo38.valid(q.mapping))apply38(q.mapping);remember37()}return true
 }
 try{restore37(JSON.parse(localStorage.getItem('pio37')))}catch{}
 function take37(){
@@ -2637,7 +2719,7 @@ function take37(){
  if(vals37[10])flash37=vals37[10]/100;
  for(const c of conns)try{if(c.open&&c.dataChannel?.bufferedAmount<65536||c.open&&!c.dataChannel)c.send({tick:step37,pattern:pat37})}catch{}
 }
-function play37(on){
+function play37(on){if(on&&show39.run){show39.run=false;persist39()}
  run37=on;pos37=0;vals37=[];step37=on?0:-1;flash37=0;
  if(on){auto=false;take37()}else rec37=false
 }
@@ -2759,6 +2841,7 @@ function recallScene(n) {
 /* ---------- Choix du shader ---------- */
 let lastSh = null, cur = null, prev = null, fade = 1, modePrev = colorMode, modeFade = 1;
 function go(s) {
+  if(!manual37&&show39.run&&cur&&s&&s!==cur){show39.run=false;persist39()}
   if (!s || s === cur) return;
   if (!s.bc && !getProg(s)) return;
   if(!manual37){let id=list().indexOf(s);if(id>=0)history37=[id,...history37.filter(i=>i!==id)].slice(0,24)}
@@ -2838,7 +2921,7 @@ function frame(now) {
   const elapsed37=Math.min(.5,Math.max(0,(now-last)/1000)),dt=Math.min(.1,elapsed37); last = now; const ts = now / 1000;
   if(++count37 && now-since37>=1000){fps37=Math.round(count37*1000/(now-since37));count37=0;since37=now}
   if(now-holdTime37>1000)held37.clear();
-  if(clock37!==2)advance37(elapsed37*bpm/60);
+  tick39(elapsed37*bpm/60);if(clock37!==2)advance37(elapsed37*bpm/60);
   else if(run37&&stamp37&&now-stamp37>1200)play37(false);
   flash37*=Math.exp(-dt*11);
   organic37+=((mode37===1?level*response36[3]:0)-organic37)*(1-Math.exp(-dt*.75));
@@ -2874,7 +2957,7 @@ function frame(now) {
   gl.uniform2f(U(fin, 'uRes'), cv.width, cv.height);
   gl.uniform1f(U(fin, 'uBright'), held('Noir')||vals37[9]?0:bright*(vals37[0]??100)/100); gl.uniform2f(U(fin,'uPunch'),held('Inversion')||vals37[6]?1:0,held('RGB')?1:0);gl.uniform1i(U(fin,'uFlipBlend'),flipBlend37);gl.uniform1i(U(fin,'uFx'),held('Miroir')||vals37[5]?1:fx); fxUniforms(); gl.uniform1i(U(fin, 'uKal'), kal); gl.uniform1f(U(fin, 'uT'), T); conV += (con * .6 - conV) * Math.min(1, dt * 6); gl.uniform1f(U(fin, 'uCon'), conV); gl.uniform1f(U(fin, 'uStrobe'), strobe||held('Strobe') ? 1 : 0); gl.uniform1f(U(fin, 'uBeatF'), strobe||held('Strobe')||pulse37?beat:0); gl.uniform1i(U(fin, 'uVig'), vig); gl.uniform1i(U(fin, 'uMM'), maskMode); gl.uniform3f(U(fin, 'uMask'), mask[0], mask[1], mask[2]);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
-  if(map38.enabled)render38(dt);
+  if(map38.enabled)render38(elapsed37);
   if (frameN % 10 === 0) hud();
 }
 
@@ -2927,6 +3010,7 @@ const RC_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '=',
 let room = null, pad = null, rcN = 0, rcLast = '', rcT = 0, rcLv = 0, rcLvT = -1e9, peer = null, conns = [], rcCode = '', padP = null;
 function rcDo(d) {
   if (!d || typeof d !== 'object') return;
+  if(d.loop39){control39(d.loop39);return}
   if(d.surface){command38(d.surface);return}
   command37(d);
   if (typeof d.k === 'string' && RC_KEYS.has(d.k)) dispatchEvent(new KeyboardEvent('keydown', {key: d.k, shiftKey: !!d.s}));
@@ -2960,7 +3044,7 @@ function rcDo(d) {
 let local37=null;
 function openConsole37(){
  if(local37?.open){local37.win.focus();return}
- const win=window.open('./remote.html#local37','_blank','popup,width=890,height=700');
+ const win=window.open('./remote.html?v=39#local37','_blank','popup,width=890,height=700');
  if(!win){toast('Autorise la fenêtre de console');return}
  local37={win,ready:false,get open(){return this.ready&&!win.closed},send(d){win.postMessage(d,location.protocol==='file:'?'*':location.origin)}};
  conns=conns.filter(c=>!c.win);conns.push(local37);
@@ -2978,7 +3062,7 @@ window.addEventListener('message',e=>{
 function rcState() {
   if(local37?.win.closed){conns=conns.filter(c=>c!==local37);local37=null;pad=null;held37.clear()}
   if (!room && !conns.length) return;
-  const st = {map:map38,geoRev:rev38,seq:status37(),second:list().indexOf(deckB),cross:mix36,blend:blend36,response:response36,meters:meters36.map(x=>Math.round(x*100)),hit:Math.round(kick36*100),bankStart,knobsB:deckB?.knobs,knobs:cur?.knobs,live:document.body.classList.contains('hid'),dim:Number(cv.style.opacity||1),bpm:Math.round(bpm),sh:list().indexOf(cur),names:list().map(o=>o.name),effects:EFX.map(o=>o[0]),colors:COLORS,pal:palIdx,pals:PALS,sc:Object.keys(scenes).filter(i=>scenes[i]),vig,con,bars,cam:camMode,info:msg&&performance.now()-msgT<2200?msg:'',n: String(cur && cur.name || ''), ef: efx, c: colorMode, v: +vivant, a: auto ? (autoSc ? 2 : 1) : 0, b: black ? 1 : 0, s: strobe ? 1 : 0, x: fx, j: kal, sp: Math.round(speed * 100) / 100};
+  const st = {loop39:status39(),map:map38,geoRev:rev38,seq:status37(),second:list().indexOf(deckB),cross:mix36,blend:blend36,response:response36,meters:meters36.map(x=>Math.round(x*100)),hit:Math.round(kick36*100),bankStart,knobsB:deckB?.knobs,knobs:cur?.knobs,live:document.body.classList.contains('hid'),dim:Number(cv.style.opacity||1),bpm:Math.round(bpm),sh:list().indexOf(cur),names:list().map(o=>o.name),effects:EFX.map(o=>o[0]),colors:COLORS,pal:palIdx,pals:PALS,sc:Object.keys(scenes).filter(i=>scenes[i]),vig,con,bars,cam:camMode,info:msg&&performance.now()-msgT<2200?msg:'',n: String(cur && cur.name || ''), ef: efx, c: colorMode, v: +vivant, a: auto ? (autoSc ? 2 : 1) : 0, b: black ? 1 : 0, s: strobe ? 1 : 0, x: fx, j: kal, sp: Math.round(speed * 100) / 100};
   const j = JSON.stringify(st), now = Date.now(); if (j !== rcLast || now - rcT > 3000) { rcLast = j; rcT = now; if (room) room.presence({lumen: st}).catch(() => {}); conns.forEach(c => { try { if(c.open){
  if(c.v37!==rev37){c.send({book:book37,names:name37,version:rev37});c.v37=rev37}
  if(c.mc!==pkeys.length){c.send({presets:pkeys});c.mc=pkeys.length}
@@ -3022,7 +3106,7 @@ async function startPeer() {
 async function openRc() {
   if (room) { $('rcUrl').textContent = RC_URL; $('rcQr').innerHTML = ''; drawRc(); openP('rcp'); return; }
   $('rcUrl').textContent = 'Connexion…'; openP('rcp');
-  const ok = await startPeer(); const url = PAGES + 'remote.html#' + rcCode;
+  const ok = await startPeer(); const url = PAGES + 'remote.html?v=39#' + rcCode;
   $('rcUrl').textContent = ok ? url : 'Pas de connexion internet : la télécommande a besoin du réseau.'; $('rcCode').textContent = ok ? rcCode : '';
   if (ok) try { if (!window.qrcode) await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'); const q = qrcode(0, 'M'); q.addData(url); q.make(); $('rcQr').innerHTML = q.createSvgTag({cellSize: 5, margin: 3}); } catch (e) { $('rcQr').innerHTML = ''; }
   drawRc();
@@ -3088,6 +3172,17 @@ resize();
 const L0 = list();
 cur = newBank[12];
 if (!getProg(cur)) cur = slots[0];
+let stored39=null
+try{stored39=JSON.parse(localStorage.getItem('pio39'))}catch{}
+if(preview39){
+ map38=geo38.fresh();show39.run=false;quality37=.75;resizeTargets()
+ window.addEventListener('message',e=>{
+ if(e.source!==parent||e.origin!==location.origin||!e.data?.preview39)return
+ let c=e.data.preview39,b=bank39();b.cells[0]={...c,off:false}
+ if(valid39(b)){show39.banks[0]=b;bpm=e.data.bpm;cue39(0,true)}
+ })
+ parent.postMessage({ready39:true},location.protocol==='file:'?'*':location.origin)
+}else if(!restore39(stored39))cue39(0,true)
 // Démarrage en projection
 hud();
 requestAnimationFrame(frame);
