@@ -1,6 +1,12 @@
-# project.io V39 – séquenceur mobile
+# project.io V40 – MilkDrop
 
-Ouvre index.html dans Chrome sur ordinateur. H affiche les commandes, O ouvre la console locale. Autorise la fenêtre si nécessaire. Pour le téléphone, déploie les deux HTML V39 ensemble sur le même hébergement HTTPS, puis utilise H et Q sur cette page hébergée. Un QR produit depuis un fichier local renvoie au site public, qui peut servir une ancienne version.
+Dans une case, touche Visuels puis MilkDrop. Choisis une vignette ou balaie l’aperçu verticalement. Enregistre pour programmer la case. Les favoris restent accessibles avec ★. Les 43 shaders précédents gardent leurs numéros.
+
+Les presets MilkDrop utilisent leurs couleurs natives. Un seul moteur MilkDrop est partagé sur la projection. Entre deux presets, la transition utilise le mélange de Butterchurn ou une coupe. Dans une grille secondaire ou décalée, une case MilkDrop reprend la sortie principale. Pour un rendu indépendant sur chaque face, utilise les shaders classiques.
+
+## Séquenceur mobile
+
+Ouvre index.html dans Chrome sur ordinateur. H affiche les commandes, O ouvre la console locale. Autorise la fenêtre si nécessaire. Pour le téléphone, déploie les deux HTML V40 ensemble sur le même hébergement HTTPS, puis utilise H et Q sur cette page hébergée. Un QR produit depuis un fichier local renvoie au site public, qui peut servir une ancienne version.
 
 ## Premier essai
 
@@ -12,7 +18,7 @@ Ouvre index.html dans Chrome sur ordinateur. H affiche les commandes, O ouvre la
 6. Maintiens une case occupée pour dupliquer, désactiver ou supprimer. Garde au moins une case active. Glisse rapidement une case occupée sur une autre pour les échanger. A à D rappellent quatre grilles, aussi accessibles en balayant une case vide horizontalement.
 7. Appuie sur Passer en live pour effacer les commandes de projection. Le moteur sur l’ordinateur mémorise les grilles, le mode de lecture et la vitesse. Au rechargement, il repart de la première case active de la grille sélectionnée. Les favoris restent sur le téléphone.
 
-La roue dentée ouvre la console avancée. Le choix manuel d’un autre shader ou le démarrage du séquenceur historique suspend la grille V39. Relance-la avec Lecture. Sauvegarde le projet avant le spectacle.
+La roue dentée ouvre la console avancée. Le choix manuel d’un autre shader ou le démarrage du séquenceur historique suspend la grille V40. Relance-la avec Lecture. Sauvegarde le projet avant le spectacle.
 
 ## Mapping
 

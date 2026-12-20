@@ -1,3 +1,65 @@
+# V40 · MilkDrop
+
+Les presets restent attribués à leurs auteurs. Vérifier leurs droits avant redistribution ou usage en spectacle.
+
+- MilkDrop2077 - Claude took something (MilkDrop3, conversion avec milkdrop-preset-converter 0.1.2)
+- MilkDrop2077 - Wave from the Rainbow1 (MilkDrop3, conversion avec milkdrop-preset-converter 0.1.2)
+- MilkDrop2077 - Wave from the Rainbow2 (MilkDrop3, conversion avec milkdrop-preset-converter 0.1.2)
+- yonatan - MilkDrop2077 - Dune3 (MilkDrop3, conversion avec milkdrop-preset-converter 0.1.2)
+- Frostbyte - MilkDrop2077 - Signal Abstract3 (MilkDrop3, conversion avec milkdrop-preset-converter 0.1.2)
+- _Eo.S. - glowsticks v2 02 - Geiss HPF (butterchurn-presets 2.4.7)
+- _Flexi, martin + geiss - painterly rogue wave strike (color emboss mix) (butterchurn-presets 2.4.7)
+- _geiss_experimental__wavefronts (butterchurn-presets 2.4.7)
+- _Krash + Eo.S. - Photographic Sentinel (butterchurn-presets 2.4.7)
+- AdamFX Mashup 2 Martin - reflections on black tile + Raron N Flexi  (butterchurn-presets 2.4.7)
+- Aderrasi - Airhandler (Last Breath - Calm) (butterchurn-presets 2.4.7)
+- Aderrasi - Veil of Steel (Steel Storm) - mash0000 - bob ross finally loses it (butterchurn-presets 2.4.7)
+- cope + geiss + stahlregen - cartune (bending gelatine mix) (butterchurn-presets 2.4.7)
+- cope - strange attractor [flexis let it grow mix] (Jelly 5.56 [volume noise zoom-in]) (butterchurn-presets 2.4.7)
+- cope, martin + flexi - the slickery of alternative varnish (butterchurn-presets 2.4.7)
+- _Geiss - Brain Zoom 3 (Color Emboss Mix) (butterchurn-presets 2.4.7)
+- _Vovan + Geiss - Bass With Flover (Feedback Mix) 2 (butterchurn-presets 2.4.7)
+- A Tribute to Martin - bombyx mori - Ft Flexi - AdamFX - StahlRegen - Krash - Rovastar -  Hd in Milk T (butterchurn-presets 2.4.7)
+- Adam Eatit Mashup FX 2 martin - disco mix + Lodus + Geiss + Ludicrous speed + Aderrasi 2_1 (butterchurn-presets 2.4.7)
+- Adam Eatit Mashup FX 2 martin - disco mix + Lodus + Geiss + Ludicrous speed + Baked Ft another AdamFX Mashup 7_1 (butterchurn-presets 2.4.7)
+- Adam Eatit Mashup FX 2 martin - disco mix + Lodus + Geiss + Ludicrous speed + Eos Ft Flexi n Hexocollie + Baked + Santa Fucking Claus (butterchurn-presets 2.4.7)
+- AdamFx 2 Aderrasi - Airhandler (Last Breath - Calm)Ilusional Discontent2 (butterchurn-presets 2.4.7)
+- AdamFx 2 Geiss -Somewhat Distort Me 3_1 (butterchurn-presets 2.4.7)
+- Aderrasi - Agitator (butterchurn-presets 2.4.7)
+- Aderrasi - Contortion (Wide Twist Mix) (butterchurn-presets 2.4.7)
+- Aderrasi - Halls Of Centrifuge (butterchurn-presets 2.4.7)
+- amandio c - salty beats - spiral (butterchurn-presets 2.4.7)
+- Eo.S. - glowsticks v2 05 and proton lights (+Krash′s beat code) _Phat_remix07 recursive demons (butterchurn-presets 2.4.7)
+- Eo.S. - multisphere 01 B_Phat_Ra_mix (butterchurn-presets 2.4.7)
+- fiShbRaiN - a quiet death (butterchurn-presets 2.4.7)
+- Geiss + Rovastar - Notions Of Tonality 2 (butterchurn-presets 2.4.7)
+- Geiss - Eggs (butterchurn-presets 2.4.7)
+- Idiot - Marphets Surreal Dream (Hypnotic Spiral Mix) (butterchurn-presets 2.4.7)
+- iMuS and  Rovastar - The Shroomery (psilobellum) (butterchurn-presets 2.4.7)
+- phat + Eo.S. - Bass_responce_Red_Movements_Disorienting nebula3 (butterchurn-presets 2.4.7)
+
+MIT License
+
+Copyright (c) 2013-2018 Jordan Berg
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
 # Origine des visuels · V37
 
 Les 12 générateurs V35 et les 6 générateurs V36 sont des créations pour project.io. Aucun fichier de Synesthesia ou de LYGIA n'a été importé. Aucune licence générale de redistribution n'est attribuée ici.
