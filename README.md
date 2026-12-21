@@ -1,12 +1,48 @@
-# project.io V40 – MilkDrop
+# project.io · Lumen Live
 
-Dans une case, touche Visuels puis MilkDrop. Choisis une vignette ou balaie l’aperçu verticalement. Enregistre pour programmer la case. Les favoris restent accessibles avec ★. Les 43 shaders précédents gardent leurs numéros.
+[Projection V41](https://arthurllyr.github.io/project.io/?v=41) · [Télécommande V41](https://arthurllyr.github.io/project.io/remote.html?v=41)
+
+## V41 · 21 décembre 2026
+
+La V41 réunit 99 visuels dans le séquenceur. La projection reste sans texte au démarrage et le Pulse reste désactivé par défaut.
+
+### De la V34 à la V40
+
+La V35 sépare la projection et la console mobile. La V38 permet de caler plusieurs surfaces et de changer le visuel d’une face. La V39 introduit le séquenceur à huit cases et la prévisualisation privée. La V40 ajoute 35 presets MilkDrop aux 43 visuels existants.
+
+### Préparer une boucle en V41
+
+Ouvre index.html puis utilise H et O pour tester la console sur le même ordinateur. Sur téléphone, héberge les deux pages de la même version ensemble en HTTPS puis utilise H et Q sur la projection hébergée. Masque les commandes avec H avant le live.
+
+Touche une case, puis une vignette sous l’aperçu. Dans Motion, règle la vitesse et le sens. Sur Dither Sphere, passe de Fixe à Plage, choisis une taille de trame de 3 à 9 px sur 4 mesures. La trame grandit pendant 4 mesures puis revient en 4 mesures. Enregistre la case. Le sens du shader reste indépendant de l’ordre des cases.
+
+### Les 21 ajouts
+
+La grille propose 6 dégradés Minimal, 7 variantes de trame Paper, 3 matières rocheuses, 1 champ ASCII issu d’OpenShaders, 3 adaptations Shadertoy et Voile, une création textile originale.
+
+### Avant une prestation
+
+Les vignettes NC désignent Atmosphere, Canyon et Passage sous CC BY-NC-SA 4.0. Écarte-les des prestations commerciales sauf autorisation des auteurs. Tissue interdit la redistribution et reste hors du projet. Vérifie séparément les droits des presets MilkDrop et du champ OpenShaders.
+
+### Tests et prochaine répétition
+
+Les 21 ajouts ont produit une image WebGL sans erreur pendant le test local. Le relief et l’éclairage de Canyon ont été corrigés. La sélection dans la grille et la sauvegarde des bornes de Dither Sphere ont été vérifiées. Il reste à chronométrer le rendu sur 3 puis 6 faces, à tester la reconnexion d’un vrai téléphone et à vérifier le rappel des boucles après rechargement.
+
+### Sources des adaptations
+
+- [Atmosphere system test](https://www.shadertoy.com/view/XtBXDz) de valentingalea
+- [Desert Canyon](https://www.shadertoy.com/view/Xs33Df) et [Desert Passage](https://www.shadertoy.com/view/XtyGzc) de Shane
+- Ces trois adaptations restent sous [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Le moteur adapte le cadrage et le temps, remplace les textures des deux déserts et ajoute un éclairage dans Canyon.
+- [Tissue](https://www.shadertoy.com/view/XdBSzd) de Inigo Quilez est cité pour référence uniquement.
+- [Paper Shaders](https://shaders.paper.design/) 0.0.84, Apache 2.0. Dithering adapté aux commandes de la console, précision augmentée.
+- [Rock Face](https://polyhaven.com/a/rock_face) de Poly Haven, CC0. Textures réduites et intégrées aux pages.
+- [OpenShaders](https://openshaders.com/@arthurllyr), champ adapté pour le rendu ASCII.
 
 Les presets MilkDrop utilisent leurs couleurs natives. Un seul moteur MilkDrop est partagé sur la projection. Entre deux presets, la transition utilise le mélange de Butterchurn ou une coupe. Dans une grille secondaire ou décalée, une case MilkDrop reprend la sortie principale. Pour un rendu indépendant sur chaque face, utilise les shaders classiques.
 
 ## Séquenceur mobile
 
-Ouvre index.html dans Chrome sur ordinateur. H affiche les commandes, O ouvre la console locale. Autorise la fenêtre si nécessaire. Pour le téléphone, déploie les deux HTML V40 ensemble sur le même hébergement HTTPS, puis utilise H et Q sur cette page hébergée. Un QR produit depuis un fichier local renvoie au site public, qui peut servir une ancienne version.
+Ouvre index.html dans Chrome sur ordinateur. H affiche les commandes, O ouvre la console locale. Autorise la fenêtre si nécessaire. Pour le téléphone, déploie les deux HTML V41 ensemble sur le même hébergement HTTPS, puis utilise H et Q sur cette page hébergée. Un QR produit depuis un fichier local renvoie au site public, qui peut servir une ancienne version.
 
 ## Premier essai
 

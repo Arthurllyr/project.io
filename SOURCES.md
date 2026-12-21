@@ -1,3 +1,13 @@
+### Sources des adaptations
+
+- [Atmosphere system test](https://www.shadertoy.com/view/XtBXDz) de valentingalea
+- [Desert Canyon](https://www.shadertoy.com/view/Xs33Df) et [Desert Passage](https://www.shadertoy.com/view/XtyGzc) de Shane
+- Ces trois adaptations restent sous [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Le moteur adapte le cadrage et le temps, remplace les textures des deux déserts et ajoute un éclairage dans Canyon.
+- [Tissue](https://www.shadertoy.com/view/XdBSzd) de Inigo Quilez est cité pour référence uniquement.
+- [Paper Shaders](https://shaders.paper.design/) 0.0.84, Apache 2.0. Dithering adapté aux commandes de la console, précision augmentée.
+- [Rock Face](https://polyhaven.com/a/rock_face) de Poly Haven, CC0. Textures réduites et intégrées aux pages.
+- [OpenShaders](https://openshaders.com/@arthurllyr), champ adapté pour le rendu ASCII.
+
 # V40 · MilkDrop
 
 Les presets restent attribués à leurs auteurs. Vérifier leurs droits avant redistribution ou usage en spectacle.
