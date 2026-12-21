@@ -1,3 +1,41 @@
+# V42 • Paper Shaders
+
+Paper, @paper-design/shaders et @paper-design/shaders-react 0.0.84, Apache 2.0. Voir Paper-LICENSE.txt et Paper-NOTICE.txt. https://shaders.paper.design/ et https://github.com/paper-design/shaders
+
+Adaptations pour project.io : intégration des fragments, du vertex shader, des traitements de masques et des presets dans WebGL 2, plein écran par gl_VertexID, orientation des textures en post-traitement, automatisations, entrées utilisateur et mapping. Les filtres utilisent une texture de roche par défaut. Heatmap utilise un masque synthétique en l’absence de logo. Le fond de Ink Drops est rendu opaque. Braise reprend les valeurs de la capture fournie. Ces modifications concernent les fichiers index.html et remote.html.
+
+## Catalogue et préréglages
+
+- Liquid Metal – Default, Noir, Backdrop, Stripes
+- Color Panels – Default, Glass, Gradient, Opening
+- Dithering – Default, Warp, Sine Wave, Ripple, Bugs, Swirl
+- Dot Grid – Default, Triangles, Tree line, Wallpaper
+- Dot Orbit – Default, Bubbles, Shine, Hallucinatory
+- Fluted Glass – Default, Abstract, Waves, Folds
+- Gem Smoke – Default, Fire, Fluorescent, Infrared, Braise (project.io)
+- God Rays – Default, Warp, Linear, Ether
+- Grain Gradient – Default, Wave, Dots, Truchet, Ripple, Blob
+- Halftone Cmyk – Default, Drops, Newspaper, Vintage
+- Halftone Dots – Default, LED screen, Mosaic, Round and square
+- Heatmap – Default, Sepia
+- Image Dithering – Default, Noise, Retro, Natural
+- Lens Distortion – Default, Fisheye, Duotone, Smoke
+- Mesh Gradient – Default, Ink, Purple, Beach
+- Metaballs – Default, Ink Drops, Solar, Background
+- Neuro Noise – Default, Sensation, Bloodstream, Ghost
+- Paper Texture – Default, Spread, Creased, Flat
+- Perlin Noise – Default, Nintendo Water, Moss, Worms
+- Pulsing Border – Default, Circle, Northern lights, Solid line
+- Simplex Noise – Default, Spots, First contact, Bubblegum
+- Smoke Ring – Default, Line, Solar, Cloud
+- Spiral – Default, Jungle, Droplet, Swirl
+- Static Mesh Gradient – Default, 1960s, Sunset, Sea
+- Static Radial Gradient – Default, Lo-Fi, Cross Section, Radial
+- Swirl – Default, 007, Opening, Candy
+- Voronoi – Default, Lights, Cells, Bubbles
+- Warp – Default, Cauldron Pot, Live Ink, Kelp, Nectar, Passion
+- Water – Default, Slow-mo, Abstract, Streaming
+- Waves – Default, Groovy, Tangled up, Ride the wave
 ### Sources des adaptations
 
 - [Atmosphere system test](https://www.shadertoy.com/view/XtBXDz) de valentingalea
