@@ -115,7 +115,7 @@ body.simple39:has(main:not([hidden]))>header{display:none}
 <article><button id=tap39></button><input id=master39 aria-label="Intensité" type=range min=0 max=100><button id=dark39>Blackout</button></article>
 <div id=edit39 hidden>
 <article><button id=close39 class=tiny aria-label="Annuler">×</button><small id=title39></small><button id=fav39 class=tiny aria-label="Favori">☆</button></article>
-<div id=stage39><img id=still39></div>
+<div id=stage39><canvas id=live41 width=384 height=216 style="position:absolute;inset:0;width:100%;height:100%;z-index:1;background:black"></canvas><img id=still39 style="z-index:2;background:black"><button id=retry41 hidden style="position:absolute;bottom:6px;right:6px;z-index:3;font-size:12px;background:#222d">Aperçu fixe · Relancer</button></div>
 <article><b id=name39></b><small id=pal39></small></article>
 <article id=tools39></article><div id=tray39 class=tray39 hidden></div>
 <button class=mint id=save39>Enregistrer</button>
@@ -504,23 +504,62 @@ function edit39(i){
  const a=loop39();slot39=i;base39={id:a.id,cell:JSON.stringify(a.bank.cells[i])}
  draft39=copy39(a.bank.cells[i]||{sh:(a.bank.cells[a.index].sh+1)%total40,pal:a.bank.cells[a.index].pal,ef:0,fx:0,kal:0,bars:4,tr:0,len:1,off:false})
  filter40=0;$('edit39').hidden=false;panel39='Visuels';$('save39').textContent='Enregistrer';previewOK39=false
- iframe39=document.createElement('iframe');iframe39.title='Prévisualisation';iframe39.hidden=true;iframe39.src='./index.html?preview39=1#show';$('stage39').prepend(iframe39);refreshEdit39()
+ startPreview41();refreshEdit39()
 }
-function close39(){draft39=null;iframe39?.remove();iframe39=null;$('edit39').hidden=true}
+let seq41=0,lastShader41=-1,watch41,lastFrame41=0
+const output41=$('live41').getContext('2d',{alpha:false})
+const sample41=document.createElement('canvas')
+sample41.width=64;sample41.height=36
+const probe41=sample41.getContext('2d',{willReadFrequently:true})
+function fallback41(){
+ if(!draft39)return
+ $('still39').hidden=false;$('retry41').hidden=false
+}
+function startPreview41(){
+ iframe39?.remove();clearInterval(watch41);lastShader41=-1;previewOK39=false
+ $('still39').hidden=false;$('retry41').hidden=true
+ iframe39=document.createElement('iframe');iframe39.title='Prévisualisation'
+ iframe39.src='./index.html?preview39=1&v=41.1#show'
+ iframe39.style.cssText='inset:0;width:100%;height:100%;z-index:0'
+ $('stage39').prepend(iframe39)
+ lastFrame41=performance.now()
+ watch41=setInterval(()=>{if(performance.now()-lastFrame41>5000)fallback41()},1000)
+}
+$('retry41').onclick=startPreview41
+window.paintPreview41=(source,cv,token)=>{
+ if(!draft39||source!==iframe39?.contentWindow||token!==seq41||!cv.width||!cv.height)return
+ const now=performance.now()
+ if($('still39').hidden===false||now-lastFrame41>600){
+ probe41.drawImage(cv,0,0,64,36)
+ const rgb=probe41.getImageData(0,0,64,36).data
+ let lit=0
+ for(let j=0;j<rgb.length;j+=4)if(rgb[j]+rgb[j+1]+rgb[j+2]>20)lit++
+ if(lit<2){if(now-lastFrame41>1400)fallback41();return}
+ lastFrame41=now
+ }
+ output41.drawImage(cv,0,0,384,216)
+ $('still39').hidden=true;$('retry41').hidden=true
+}
+function close39(){clearInterval(watch41);draft39=null;iframe39?.remove();iframe39=null;$('edit39').hidden=true}
 $('close39').onclick=close39
 $('save39').onclick=()=>{
  if(loop39().id!==base39.id||JSON.stringify(loop39().bank.cells[slot39])!==base39.cell){$('save39').textContent='Case modifiée ailleurs · rouvrir';return}
  change39(b=>b.cells[slot39]=draft39);close39()
 }
 window.addEventListener('message',e=>{
- if(iframe39&&e.source===iframe39.contentWindow&&e.data?.ready39){previewOK39=true;refreshEdit39()}
+ if(e.origin!==location.origin||!iframe39||e.source!==iframe39.contentWindow)return
+ if(e.data?.lost41)fallback41()
+ if(e.data?.ready39){previewOK39=true;refreshEdit39()}
 })
 function refreshEdit39(){
  const d=draft39
  $('title39').textContent='ABCD'[base39.id]+' / 0'+(slot39+1)+'    ·    '+d.bars+' MES.'
  $('name39').textContent=name40(d.sh);$('pal39').textContent=d.sh===96?'Original':d.sh>=95?'Non commercial':d.sh>=89?'Minimal':d.sh>=82?'Paper':d.sh===81?'OpenShaders':d.sh>=78?'Matière':d.sh>=43?'MilkDrop':st.pals[d.pal].n
- $('still39').src=image39(d.sh);$('still39').hidden=previewOK39;iframe39.hidden=!previewOK39
- if(previewOK39)iframe39.contentWindow.postMessage({preview39:d,bpm:st.bpm},location.protocol==='file:'?'*':location.origin)
+ if(d.sh!==lastShader41){
+ lastShader41=d.sh;seq41++;lastFrame41=performance.now()
+ $('still39').src=image39(d.sh);$('still39').hidden=false
+ }
+ if(previewOK39)iframe39.contentWindow.postMessage({preview39:d,bpm:st.bpm,token41:seq41},location.protocol==='file:'?'*':location.origin)
  $('fav39').textContent=favs39.includes(d.sh)?'★':'☆'
  const t=$('tray39');t.hidden=!panel39;t.replaceChildren()
  Array.from($('tools39').children).forEach(b=>on(b,b.textContent===panel39))
@@ -551,7 +590,7 @@ function refreshEdit39(){
  v.textContent=label;mode.textContent=varying?'↔ Plage':'Fixe';on(mode,varying)
  fields.forEach(({line,l,input,out},i)=>{line.hidden=!!i&&!varying;l.textContent=varying?(i?'MAX':'MIN'):'VAL';input.value=a[i];out.textContent=a[i]+unit})
  clock.hidden=!varying
- if(change){m[k]=a;if(previewOK39)iframe39.contentWindow.postMessage({preview39:d,bpm:st.bpm},location.protocol==='file:'?'*':location.origin)}
+ if(change){m[k]=a;if(previewOK39)iframe39.contentWindow.postMessage({preview39:d,bpm:st.bpm,token41:seq41},location.protocol==='file:'?'*':location.origin)}
  }
  mode.onclick=()=>{varying=!varying;if(varying){a[1]=Math.min(hi,+(a[0]+Math.round((hi-lo)/step/3)*step).toFixed(2));if(a[0]===hi)a[0]=start}else a[1]=a[0];sync()}
  sync(false)
