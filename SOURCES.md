@@ -43,7 +43,7 @@ Adaptations pour project.io : intégration des fragments, du vertex shader, des 
 - Ces trois adaptations restent sous [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Le moteur adapte le cadrage et le temps, remplace les textures des deux déserts et ajoute un éclairage dans Canyon.
 - [Tissue](https://www.shadertoy.com/view/XdBSzd) de Inigo Quilez est cité pour référence uniquement.
 - [Paper Shaders](https://shaders.paper.design/) 0.0.84, Apache 2.0. Dithering adapté aux commandes de la console, précision augmentée.
-- [Rock Face](https://polyhaven.com/a/rock_face) de Poly Haven, CC0. Textures réduites et intégrées aux pages.
+- [Rock Face](https://polyhaven.com/a/rock_face) de Poly Haven, CC0. Couleur recadrée sur une zone saine, ramenée à 512 px et rendue raccordable en V44 ; cartes de relief et de matière recalculées depuis la couleur.
 - [OpenShaders](https://openshaders.com/@arthurllyr), champ adapté pour le rendu ASCII.
 
 # V40 · MilkDrop
